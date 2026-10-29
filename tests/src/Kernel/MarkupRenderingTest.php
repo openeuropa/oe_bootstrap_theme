@@ -275,19 +275,12 @@ class MarkupRenderingTest extends KernelTestBase {
     $cases = static::markupRenderingProvider();
     $n = count($cases);
     foreach (array_keys($cases) as $i => $case_name) {
-      $restore_callbacks = [];
       try {
         $case = $cases[$case_name];
         $render = $case['render'];
         $render = PatternTestDataMassager::massageDataRecursive($render, $use_objects);
         $render = $this->varyMarkupFields($render, $markup_shape);
         $assertions = $case['assertions'];
-        $backward_compatibility = $case['backward_compatibility'] ?? [];
-        if (!empty($backward_compatibility)) {
-          foreach ($backward_compatibility as $bc_name => $bc_value) {
-            $restore_callbacks[] = $this->setBackwardCompatibilitySetting($bc_name, $bc_value);
-          }
-        }
 
         // Skip pattern case when in 'other' mode.
         // Skip non-pattern case when not in 'other' mode.
@@ -299,16 +292,25 @@ class MarkupRenderingTest extends KernelTestBase {
           $render = $this->fillNulls($render);
         }
 
-        Html::resetSeenIds();
+        $do_render = function () use ($render): string {
+          Html::resetSeenIds();
+          return RenderWrapperForm::renderInFormContext($render, $this->container);
+        };
 
-        $html = RenderWrapperForm::renderInFormContext($render, $this->container);
+        if (!empty($case['backward_compatibility'])) {
+          $do_render = fn () => $this->withBackwardCompatibilitySettings(
+            $case['backward_compatibility'] ?? [],
+            $do_render,
+          );
+        }
+        $html = $do_render();
+
         // Use UPDATE_TESTS=2 to skip assertions and only generate snapshots.
         if ((string) getenv('UPDATE_TESTS') !== '2') {
           $this->assertMarkupRendering($assertions, $html);
         }
 
-        Html::resetSeenIds();
-        $variation_html = RenderWrapperForm::renderInFormContext($render, $this->container);
+        $variation_html = $do_render();
 
         $this->assertHtmlSnapshot($case_name, $html, $variation_html);
       }
@@ -324,11 +326,6 @@ class MarkupRenderingTest extends KernelTestBase {
       }
       catch (\Throwable $e) {
         throw new \Exception("Failure in '$case_name' ($i of $n).", previous: $e);
-      }
-      finally {
-        foreach ($restore_callbacks as $restore_callback) {
-          $restore_callback();
-        }
       }
     }
   }
