@@ -10,6 +10,8 @@ use Drupal\Core\Render\Element;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\Render\RendererInterface;
 use Drupal\Core\Site\Settings;
+use Drupal\Core\Template\Attribute;
+use Drupal\Core\Template\AttributeHelper;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\Tests\oe_bootstrap_theme\Helper\HtmlSnapshotFormatter;
 use Drupal\Tests\oe_bootstrap_theme\Helper\HtmlSnapshotNormalizer;
@@ -246,9 +248,13 @@ class MarkupRenderingTest extends KernelTestBase {
    */
   public static function allCasesProvider(): array {
     return [
+      // Named parameters in data providers are not supported in PhpUnit 9.
+      // This is needed for patterns, until we drop Drupal 10.
       'patterns, objects, render array' => ['patterns'],
-      'patterns, raw values, drupal markup' => ['patterns', FALSE, 'markup_shape' => 'drupal'],
-      'patterns, fill nulls, twig markup' => ['patterns', 'fill_nulls' => TRUE, 'markup_shape' => 'twig'],
+      'patterns, raw values, drupal markup' => ['patterns', FALSE, FALSE, 'drupal'],
+      'patterns, fill nulls, twig markup' => ['patterns', TRUE, TRUE, 'twig'],
+      'patterns, include, objects' => ['patterns', TRUE, FALSE, 'render', TRUE],
+      'patterns, include, raw values, twig markup' => ['patterns', FALSE, FALSE, 'twig', TRUE],
       'other' => ['other'],
     ];
   }
@@ -268,10 +274,13 @@ class MarkupRenderingTest extends KernelTestBase {
    * @param 'render'|'drupal'|'twig' $markup_shape
    *   Shape for simple '#markup' values in pattern fields.
    *   See ::varyMarkupFields().
+   * @param bool $use_template_include
+   *   TRUE to render the pattern as template include.
+   *   FALSE to use render array as in the fixture.
    *
    * @dataProvider allCasesProvider
    */
-  public function testAllCases(string $mode, bool $use_objects = TRUE, bool $fill_nulls = FALSE, string $markup_shape = 'render'): void {
+  public function testAllCases(string $mode, bool $use_objects = TRUE, bool $fill_nulls = FALSE, string $markup_shape = 'render', bool $use_template_include = FALSE): void {
     $cases = static::markupRenderingProvider();
     $n = count($cases);
     foreach (array_keys($cases) as $i => $case_name) {
@@ -283,6 +292,7 @@ class MarkupRenderingTest extends KernelTestBase {
           $use_objects,
           $fill_nulls,
           $markup_shape,
+          $use_template_include,
         );
       }
       catch (ExpectationFailedException $e) {
@@ -320,6 +330,9 @@ class MarkupRenderingTest extends KernelTestBase {
    * @param 'render'|'drupal'|'twig' $markup_shape
    *   Shape for simple '#markup' values in pattern fields.
    *   See ::varyMarkupFields().
+   * @param bool $use_template_include
+   *   TRUE to render the pattern as template include.
+   *   FALSE to use render array as in the fixture.
    */
   protected function doTestOneCase(
     array $case,
@@ -328,6 +341,7 @@ class MarkupRenderingTest extends KernelTestBase {
     bool $use_objects = TRUE,
     bool $fill_nulls = FALSE,
     string $markup_shape = 'render',
+    bool $use_template_include = FALSE,
   ): void {
     $render = $case['render'];
     $render = PatternTestDataMassager::massageDataRecursive($render, $use_objects);
@@ -342,6 +356,11 @@ class MarkupRenderingTest extends KernelTestBase {
 
     if ($fill_nulls) {
       $render = $this->fillNulls($render);
+    }
+
+    if ($use_template_include) {
+      $render = $this->replaceWithInlineTemplates($render, $use_objects);
+      $assertions = $this->removeDataDrupalSelectorAssertions($assertions);
     }
 
     $do_render = function () use ($render): string {
@@ -410,6 +429,44 @@ class MarkupRenderingTest extends KernelTestBase {
   }
 
   /**
+   * Converts different attribute values from fixtures to object or array.
+   *
+   * @param array $values
+   *   Arguments for a pattern or component, which may contain '(*_)attributes'
+   *   keys. Each attributes property could be a string, array or Attribute
+   *   object.
+   * @param bool $use_objects
+   *   TRUE to convert to Attribute object, FALSE to convert to array.
+   *
+   * @return array
+   *   Modified arguments, with attributes replaced.
+   */
+  protected function convertFixtureAttributes(array $values, bool $use_objects): array {
+    // Support string attributes in fixtures.
+    foreach (preg_grep('#^([a-z]+_|)attributes$#', array_keys($values)) as $key) {
+      $value = $values[$key];
+      if (is_string($value)) {
+        $parse_html = '<div ' . $value . '></div>';
+        $attributes = [];
+        foreach (Html::load($parse_html)->getElementsByTagName('div') as $div) {
+          foreach ($div->attributes as $attr) {
+            $attributes[$attr->nodeName] = $attr->nodeValue;
+          }
+        }
+        $attributes_object = new Attribute($attributes);
+        $values[$key] = $use_objects ? $attributes_object : $attributes_object->toArray();
+      }
+      elseif (is_array($value) && $use_objects) {
+        $values[$key] = new Attribute($value);
+      }
+      elseif ($value instanceof Attribute && !$use_objects) {
+        $values[$key] = $value->toArray();
+      }
+    }
+    return $values;
+  }
+
+  /**
    * Populates optional pattern parameters with NULL.
    *
    * @param array $render
@@ -434,6 +491,103 @@ class MarkupRenderingTest extends KernelTestBase {
       $render[$key] = $this->fillNulls($render[$key]);
     }
     return $render;
+  }
+
+  /**
+   * Converts a render array to use template includes for patterns and sdc.
+   *
+   * @param array $render
+   *   Render array from the fixture.
+   * @param bool $use_objects
+   *   TRUE to have attributes as Attribute object.
+   *   FALSE to have attributes as arrays.
+   *
+   * @return array
+   *   Modified render array.
+   */
+  protected function replaceWithInlineTemplates(array $render, bool $use_objects): array {
+    $merge_render_attributes = function (array $values) use ($render, $use_objects): array {
+      $values = $this->convertFixtureAttributes($values, $use_objects);
+      if (isset($render['#attributes'])) {
+        if (isset($values['attributes'])) {
+          $values['attributes'] = AttributeHelper::mergeCollections($render['#attributes'], $values['attributes']);
+        }
+        else {
+          $values['attributes'] = $render['#attributes'];
+        }
+      }
+      if (isset($values['attributes'])) {
+        if ($use_objects && is_array($values['attributes'])) {
+          $values['attributes'] = new Attribute($values['attributes']);
+        }
+        elseif (!$use_objects && !is_array($values['attributes'])) {
+          assert($values['attributes'] instanceof Attribute);
+          $values['attributes'] = $values['attributes']->toArray();
+        }
+      }
+      return $values;
+    };
+    if (($render['#type'] ?? NULL) === 'pattern') {
+      $values = [
+        ...$render['#fields'] ?? [],
+        'settings' => [
+          ...$render['#settings'] ?? [],
+          ...$render['#fields']['settings'] ?? [],
+        ],
+        ...isset($render['#variant']) ? [
+          'variant' => $render['#variant'],
+        ] : [],
+      ];
+      if (is_string($values['attributes'] ?? NULL)) {
+        $parse_html = '<div ' . $values['attributes'] . '></div>';
+        $attributes = [];
+        foreach (Html::load($parse_html)->getElementsByTagName('div') as $div) {
+          foreach ($div->attributes as $attr) {
+            $attributes[$attr->nodeName] = $attr->nodeValue;
+          }
+        }
+        $values['attributes'] = new Attribute($attributes);
+      }
+      $values = $merge_render_attributes($values);
+      assert(!is_string($values['attributes'] ?? NULL));
+      return [
+        '#type' => 'inline_template',
+        '#template' => sprintf(
+          '{{ pattern(%s, values) }}',
+          var_export($render['#id'], TRUE),
+        ),
+        '#context' => [
+          'values' => $values,
+        ],
+      ];
+    }
+    foreach (Element::children($render) as $key) {
+      $render[$key] = $this->replaceWithInlineTemplates($render[$key], $use_objects);
+    }
+    return $render;
+  }
+
+  /**
+   * Replaces assertions that use [data-drupal-selector=..] selector.
+   *
+   * @param array $assertions
+   *   Original assertions from a test fixture.
+   *
+   * @return array
+   *   Processed assertions.
+   */
+  protected function removeDataDrupalSelectorAssertions(array $assertions): array {
+    foreach ($assertions as $type => $type_assertions) {
+      if ($type === 'pattern') {
+        continue;
+      }
+      $assertions[$type] = array_filter(
+        $type_assertions,
+        fn ($key) => !str_contains($key, '[data-drupal-selector='),
+        ARRAY_FILTER_USE_KEY,
+      );
+    }
+    return $assertions;
   }
 
   /**
