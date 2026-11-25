@@ -4,6 +4,10 @@
  * Banner pattern.
  */
 #}
+{# Render slots first, so that render arrays with empty output count as empty. #}
+{% set title = title|oe_bt__render %}
+{% set description = description|oe_bt__render %}
+{% set copyright = copyright|oe_bt__render %}
 {% block attributes %}
   {% set attributes = attributes.addClass([
     'bg-lighter',
