@@ -37,7 +37,7 @@
   'title': title,
   'title_tag': title_tag,
   'content': _content,
-  'image': image ? {
+  'image': image.src is not empty ? {
     'path': image.src,
     'alt': image.alt,
   } : {},

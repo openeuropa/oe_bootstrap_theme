@@ -154,3 +154,22 @@ content_banner_gray_background_without_image_with_badges_with_meta_without_links
             rounded_pill: true
           - label: 'Secondary badge'
             rounded_pill: true
+content_banner_white_background_with_empty_image_render_array:
+  render:
+    '#type': pattern
+    '#id': 'content_banner'
+    '#fields':
+      background: 'white'
+      image:
+        '#cache':
+          max-age: -1
+      title: 'This is the title of this page'
+      content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse volutpat ultricies massa, a dapibus libero porta nec.'
+  assertions:
+    pattern:
+      class: Drupal\Tests\oe_bootstrap_theme\PatternAssertion\ContentBannerAssert
+      expected:
+        background: 'white'
+        image: ~
+        title: 'This is the title of this page'
+        content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse volutpat ultricies massa, a dapibus libero porta nec.'
