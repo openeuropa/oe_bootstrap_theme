@@ -33,6 +33,13 @@ use Twig\TwigFunction;
 
 /**
  * Collection of extra Twig extensions as filters and functions.
+ *
+ * Names of filters and functions loosely follow this pattern:
+ * - The 'bcl_' prefix indicates that the filter or function prepares parameter
+ *   values sent to a BCL template.
+ * - The 'oe_bt__' prefix is used for general-purpose filters and functions,
+ *   which are not tied to the BCL parameter structure.
+ * - Some older filters and functions don't have a prefix.
  */
 class TwigExtension extends AbstractExtension {
 
