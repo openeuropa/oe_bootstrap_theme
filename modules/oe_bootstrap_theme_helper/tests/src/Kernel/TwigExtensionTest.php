@@ -6,6 +6,7 @@ namespace Drupal\Tests\oe_bootstrap_theme_helper\Kernel;
 
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Render\BubbleableMetadata;
+use Drupal\Core\Render\Markup as DrupalMarkup;
 use Drupal\Core\Render\RenderContext;
 use Drupal\Core\Template\Attribute;
 use Drupal\Core\Template\TwigEnvironment;
@@ -629,6 +630,72 @@ TWIG;
       $output = trim(preg_replace(['/\s+/', '/\s*>\s*/'], [' ', '>'], $output));
       $this->assertSame($expected, $output, $name);
     }
+  }
+
+  /**
+   * Tests that '|oe_bt__render' produces the same value as output capturing.
+   */
+  public function testRenderFilter(): void {
+    $values = [
+      'null' => NULL,
+      'empty string' => '',
+      'false' => FALSE,
+      'true' => TRUE,
+      'zero' => 0,
+      'float' => 1.5,
+      'string' => 'a < b',
+      'twig markup' => new Markup('<em>a</em> &amp; b', 'UTF-8'),
+      'empty twig markup' => new Markup('', 'UTF-8'),
+      'drupal markup' => DrupalMarkup::create('<em>a</em> &amp; b'),
+      'render array' => ['#markup' => '<em>a</em> b'],
+      'empty render array' => [],
+      'render array with empty output' => ['#markup' => ''],
+      'attribute' => new Attribute(['class' => ['a']]),
+    ];
+    $probe = new class() {
+
+      /**
+       * Values collected from the template.
+       *
+       * @var array<string, mixed>
+       */
+      public array $values = [];
+
+      /**
+       * Collects a value. The 'get' prefix passes Drupal's Twig sandbox.
+       */
+      public function getCollect(string $key, mixed $value): string {
+        $this->values[$key] = $value;
+        return '';
+      }
+
+    };
+    $template = '{% set captured %}{{ value }}{% endset %}'
+      . '{% set filtered = value|oe_bt__render %}'
+      . '{{ probe.getCollect("captured", captured) }}'
+      . '{{ probe.getCollect("filtered", filtered) }}';
+    /** @var \Drupal\Core\Render\RendererInterface $renderer */
+    $renderer = $this->container->get('renderer');
+    $twig = $this->container->get('twig');
+    $actual = [];
+    $expected = [];
+    foreach ($values as $name => $value) {
+      $renderer->executeInRenderContext(new RenderContext(), static fn () => $twig->renderInline($template, [
+        'value' => $value,
+        'probe' => $probe,
+      ]));
+      foreach (['captured' => &$expected, 'filtered' => &$actual] as $key => &$results) {
+        $result = $probe->values[$key];
+        $results[$name] = get_debug_type($result) . ': ' . $result;
+      }
+      unset($results);
+    }
+    $this->assertSame($expected, $actual);
+    // Verify a few of the expected values, to make sure the test works.
+    $this->assertSame('string: ', $actual['null']);
+    $this->assertSame('Twig\Markup: a &lt; b', $actual['string']);
+    $this->assertSame('Twig\Markup: <em>a</em> &amp; b', $actual['twig markup']);
+    $this->assertSame('Twig\Markup: <em>a</em> b', $actual['render array']);
   }
 
   /**

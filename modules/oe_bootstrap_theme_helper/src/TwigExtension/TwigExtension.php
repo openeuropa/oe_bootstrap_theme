@@ -72,6 +72,9 @@ class TwigExtension extends AbstractExtension {
       new TwigFilter('bcl_expand_attributes', [$this, 'bclExpandAttributes']),
       new TwigFilter('oe_bt__to_image_value_object', [$this, 'toImageValueObject']),
       new TwigFilter('oe_bt__to_render_array', [$this, 'toRenderArray']),
+      new TwigFilter('oe_bt__render', [$this, 'render'], [
+        'needs_environment' => TRUE,
+      ]),
     ];
   }
 
@@ -635,6 +638,38 @@ class TwigExtension extends AbstractExtension {
       ));
     }
     return $argument->toRenderable();
+  }
+
+  /**
+   * Twig filter callback for 'oe_bt__render'.
+   *
+   * Renders a value the same way as output capturing, so these are equivalent:
+   * - `{% set rendered %}{{ value }}{% endset %}`
+   * - `{% set rendered = value|oe_bt__render %}`
+   *
+   * Unlike core's '|render' filter, this keeps \Twig\Markup objects safe, so
+   * they are not escaped again when printed. It also escapes strings, like
+   * printing does.
+   *
+   * Inside `{% autoescape false %}` the two forms differ: output capturing
+   * does not escape, but this filter still does.
+   *
+   * @param \Twig\Environment $env
+   *   The Twig environment.
+   * @param mixed $value
+   *   Any value that can be printed in a template.
+   *
+   * @return \Twig\Markup|string
+   *   An empty string if the output is empty, safe markup otherwise.
+   *
+   * @see \Drupal\Core\Template\TwigExtension::renderVar()
+   */
+  public function render(Environment $env, mixed $value): TwigMarkup|string {
+    // Printing a variable with autoescape on compiles to this call.
+    $output = (string) $env->getExtension(CoreTwigExtension::class)
+      ->escapeFilter($env, $value, 'html', NULL, TRUE);
+    // Output capturing creates the same return value.
+    return $output === '' ? '' : new TwigMarkup($output, $env->getCharset());
   }
 
 }
