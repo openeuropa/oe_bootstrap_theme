@@ -7,6 +7,7 @@ namespace Drupal\Tests\oe_bootstrap_theme\Kernel;
 use Drupal\Component\Serialization\Yaml;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Render\Element;
+use Drupal\Core\Render\Markup;
 use Drupal\Core\Render\RendererInterface;
 use Drupal\Core\Site\Settings;
 use Drupal\KernelTests\KernelTestBase;
@@ -18,6 +19,7 @@ use Drupal\Tests\oe_bootstrap_theme\Traits\BackwardCompatibilityTrait;
 use Drupal\ui_patterns\UiPatternsManagerInterface;
 use PHPUnit\Framework\ExpectationFailedException;
 use Symfony\Component\DomCrawler\Crawler;
+use Twig\Markup as TwigMarkup;
 
 /**
  * Tests components and patterns markup.
@@ -244,9 +246,9 @@ class MarkupRenderingTest extends KernelTestBase {
    */
   public static function allCasesProvider(): array {
     return [
-      'patterns, objects' => ['patterns'],
-      'patterns, raw values' => ['patterns', FALSE],
-      'patterns, fill nulls' => ['patterns', 'fill_nulls' => TRUE],
+      'patterns, objects, render array' => ['patterns'],
+      'patterns, raw values, drupal markup' => ['patterns', FALSE, 'markup_shape' => 'drupal'],
+      'patterns, fill nulls, twig markup' => ['patterns', 'fill_nulls' => TRUE, 'markup_shape' => 'twig'],
       'other' => ['other'],
     ];
   }
@@ -263,10 +265,13 @@ class MarkupRenderingTest extends KernelTestBase {
    * @param bool $fill_nulls
    *   TRUE to fill all remaining optional parameters with NULL.
    *   FALSE to leave them empty (not passing them).
+   * @param 'render'|'drupal'|'twig' $markup_shape
+   *   Shape for simple '#markup' values in pattern fields.
+   *   See ::varyMarkupFields().
    *
    * @dataProvider allCasesProvider
    */
-  public function testAllCases(string $mode, bool $use_objects = TRUE, bool $fill_nulls = FALSE): void {
+  public function testAllCases(string $mode, bool $use_objects = TRUE, bool $fill_nulls = FALSE, string $markup_shape = 'render'): void {
     $cases = static::markupRenderingProvider();
     $n = count($cases);
     foreach (array_keys($cases) as $i => $case_name) {
@@ -275,6 +280,7 @@ class MarkupRenderingTest extends KernelTestBase {
         $case = $cases[$case_name];
         $render = $case['render'];
         $render = PatternTestDataMassager::massageDataRecursive($render, $use_objects);
+        $render = $this->varyMarkupFields($render, $markup_shape);
         $assertions = $case['assertions'];
         $backward_compatibility = $case['backward_compatibility'] ?? [];
         if (!empty($backward_compatibility)) {
@@ -325,6 +331,47 @@ class MarkupRenderingTest extends KernelTestBase {
         }
       }
     }
+  }
+
+  /**
+   * Replaces simple '#markup' render arrays in pattern fields with Markup.
+   *
+   * This tests that patterns accept the same content as Drupal Markup or Twig
+   * Markup, without cluttering the fixtures with yaml tags.
+   *
+   * Only values that are exactly ['#markup' => string] are replaced. Other
+   * render arrays would need to be rendered first, which would lose cache
+   * metadata and could change generated ids.
+   *
+   * Values deeper inside '#fields' are not replaced, e.g. in 'items' or in
+   * nested patterns. Nested patterns have their own test cases.
+   *
+   * @param array $render
+   *   A render element from a fixture.
+   * @param 'render'|'drupal'|'twig' $markup_shape
+   *   One of:
+   *   - 'render': Keep the render array.
+   *   - 'drupal': Drupal Markup.
+   *   - 'twig': Twig Markup.
+   *
+   * @return array
+   *   A processed render element.
+   */
+  protected function varyMarkupFields(array $render, string $markup_shape): array {
+    // No fixture wraps a pattern in another render element, so only the
+    // top-level element needs to be checked.
+    if ($markup_shape === 'render' || ($render['#type'] ?? NULL) !== 'pattern') {
+      return $render;
+    }
+    foreach ($render['#fields'] ?? [] as $name => $value) {
+      if (is_array($value) && array_keys($value) === ['#markup'] && is_string($value['#markup'])) {
+        $render['#fields'][$name] = match ($markup_shape) {
+          'drupal' => Markup::create($value['#markup']),
+          'twig' => new TwigMarkup($value['#markup'], 'UTF-8'),
+        };
+      }
+    }
+    return $render;
   }
 
   /**
