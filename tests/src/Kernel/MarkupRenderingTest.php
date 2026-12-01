@@ -12,6 +12,7 @@ use Drupal\Core\Render\RendererInterface;
 use Drupal\Core\Site\Settings;
 use Drupal\Core\Template\Attribute;
 use Drupal\Core\Template\AttributeHelper;
+use Drupal\Core\Theme\ComponentPluginManager;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\Tests\oe_bootstrap_theme\Helper\HtmlSnapshotFormatter;
 use Drupal\Tests\oe_bootstrap_theme\Helper\HtmlSnapshotNormalizer;
@@ -255,6 +256,21 @@ class MarkupRenderingTest extends KernelTestBase {
       'patterns, fill nulls, twig markup' => ['patterns', TRUE, TRUE, 'twig'],
       'patterns, include, objects' => ['patterns', TRUE, FALSE, 'render', TRUE],
       'patterns, include, raw values, twig markup' => ['patterns', FALSE, FALSE, 'twig', TRUE],
+      // Named parameters are ok in later PhpUnit versions.
+      ...version_compare(\Drupal::VERSION, '11.3.0', '>=') ? [
+        'components, objects, render array' => ['components'],
+        'components, raw values, drupal markup' => ['components', FALSE, 'markup_shape' => 'drupal'],
+        // Twig Markup reaches pattern render elements via pattern(), but
+        // component render elements only via include.
+        'components, fill nulls' => ['components', 'fill_nulls' => TRUE],
+        'components, include, objects' => ['components', 'use_template_include' => TRUE],
+        'components, include, raw values, twig markup' => [
+          'mode' => 'components',
+          'use_objects' => FALSE,
+          'markup_shape' => 'twig',
+          'use_template_include' => TRUE,
+        ],
+      ] : [],
       'other' => ['other'],
     ];
   }
@@ -262,8 +278,10 @@ class MarkupRenderingTest extends KernelTestBase {
   /**
    * Tests all components in a single pass.
    *
-   * @param 'patterns'|'other' $mode
+   * @param 'patterns'|'components'|'other' $mode
    *   Pass 'patterns' to test all cases with patterns.
+   *   Pass 'components' to test all pattern cases, but with the pattern
+   *   converted to a component.
    *   Pass 'other' to test all cases which don't use a pattern.
    * @param bool $use_objects
    *   TRUE to use objects like Attribute, ImageValueObject etc.
@@ -275,7 +293,7 @@ class MarkupRenderingTest extends KernelTestBase {
    *   Shape for simple '#markup' values in pattern fields.
    *   See ::varyMarkupFields().
    * @param bool $use_template_include
-   *   TRUE to render the pattern as template include.
+   *   TRUE to render the pattern/component as template include.
    *   FALSE to use render array as in the fixture.
    *
    * @dataProvider allCasesProvider
@@ -318,8 +336,10 @@ class MarkupRenderingTest extends KernelTestBase {
    *   The test case.
    * @param string $case_name
    *   The test case name.
-   * @param 'patterns'|'other' $mode
+   * @param 'patterns'|'components'|'other' $mode
    *   Pass 'patterns' to test all test cases with patterns.
+   *   Pass 'components' to test all pattern cases, but with the pattern
+   *   converted to a component.
    *   Pass 'other' to test all cases which don't use a pattern.
    * @param bool $use_objects
    *   TRUE to use objects like Attribute, ImageValueObject etc.
@@ -331,7 +351,7 @@ class MarkupRenderingTest extends KernelTestBase {
    *   Shape for simple '#markup' values in pattern fields.
    *   See ::varyMarkupFields().
    * @param bool $use_template_include
-   *   TRUE to render the pattern as template include.
+   *   TRUE to render the pattern/component as template include.
    *   FALSE to use render array as in the fixture.
    */
   protected function doTestOneCase(
@@ -347,11 +367,20 @@ class MarkupRenderingTest extends KernelTestBase {
     $render = PatternTestDataMassager::massageDataRecursive($render, $use_objects);
     $render = $this->varyMarkupFields($render, $markup_shape);
     $assertions = $case['assertions'];
+    // No support for BC in 'components' mode.
+    if (!empty($case['backward_compatibility']) && $mode === 'components') {
+      return;
+    }
 
     // Skip pattern case when in 'other' mode.
     // Skip non-pattern case when not in 'other' mode.
     if ($mode === 'other' xor ($render['#type'] ?? NULL) !== 'pattern') {
       return;
+    }
+
+    if ($mode === 'components') {
+      $render = $this->replacePatternsWithComponents($render, $use_objects);
+      $assertions = $this->replacePatternAssertionsWithComponentAssertions($assertions);
     }
 
     if ($fill_nulls) {
@@ -429,6 +458,38 @@ class MarkupRenderingTest extends KernelTestBase {
   }
 
   /**
+   * Replaces patterns with components in a render array.
+   *
+   * @param array $render
+   *   Original render array with pattern.
+   * @param bool $use_objects
+   *   TRUE, to pass attributes as Attribute object.
+   *   FALSE, to pass attributes as array.
+   *
+   * @return array
+   *   Modified render array.
+   */
+  protected function replacePatternsWithComponents(array $render, bool $use_objects): array {
+    if (($render['#type'] ?? NULL) === 'pattern') {
+      $render['#type'] = 'component';
+      $render['#component'] = 'oe_bootstrap_theme:' . $render['#id'];
+      $render['#props'] = [
+        ...$render['#fields']['settings'] ?? [],
+        ...$render['#settings'] ?? [],
+        ...$render['#fields'] ?? [],
+      ];
+      unset($render['#id']);
+      unset($render['#props']['settings']);
+      // Convert attribute-like props to Attribute object or array.
+      $render['#props'] = $this->convertFixtureAttributes($render['#props'], $use_objects);
+    }
+    foreach (Element::children($render) as $key) {
+      $render[$key] = $this->replacePatternsWithComponents($render[$key], $use_objects);
+    }
+    return $render;
+  }
+
+  /**
    * Converts different attribute values from fixtures to object or array.
    *
    * @param array $values
@@ -467,10 +528,37 @@ class MarkupRenderingTest extends KernelTestBase {
   }
 
   /**
-   * Populates optional pattern parameters with NULL.
+   * Replaces assertions that were built for patterns, to work for components.
+   *
+   * @param array $assertions
+   *   Original assertions from a test fixture.
+   *
+   * @return array
+   *   Processed assertions.
+   */
+  protected function replacePatternAssertionsWithComponentAssertions(array $assertions): array {
+    foreach ($assertions as $type => $type_assertions) {
+      if ($type === 'pattern') {
+        continue;
+      }
+      $selectors = array_keys($type_assertions);
+      // Use the array form of preg_replace_callback(), which applies the
+      // transformation to every array value.
+      $selectors = preg_replace_callback(
+        '#\[data-drupal-selector\="?([\w\-]+)"?\]#',
+        fn (array $match) => '[data-component-id="oe_bootstrap_theme:' . str_replace('-', '_', $match[1]) . '"]',
+        $selectors,
+      );
+      $assertions[$type] = array_combine($selectors, $type_assertions);
+    }
+    return $assertions;
+  }
+
+  /**
+   * Populates optional pattern and component parameters with NULL.
    *
    * @param array $render
-   *   A render element which may contain pattern elements.
+   *   A render element which may contain component or pattern elements.
    *
    * @return array
    *   A processed render element.
@@ -486,6 +574,16 @@ class MarkupRenderingTest extends KernelTestBase {
       $render['#settings'] ??= [];
       $render['#fields'] += $fn_fill_nulls($pattern_definition->getFields());
       $render['#settings'] += $fn_fill_nulls($pattern_definition['settings'] ?? []);
+    }
+    elseif (($render['#type'] ?? NULL) === 'component') {
+      $manager = $this->container->get(ComponentPluginManager::class);
+      $component_definition = $manager->getDefinition($render['#component']);
+      assert(is_array($component_definition));
+      // Only props can be NULL, slots cannot.
+      $render += [
+        '#props' => [],
+      ];
+      $render['#props'] += $fn_fill_nulls($component_definition['props']['properties'] ?? []);
     }
     foreach (Element::children($render) as $key) {
       $render[$key] = $this->fillNulls($render[$key]);
@@ -555,6 +653,27 @@ class MarkupRenderingTest extends KernelTestBase {
         '#template' => sprintf(
           '{{ pattern(%s, values) }}',
           var_export($render['#id'], TRUE),
+        ),
+        '#context' => [
+          'values' => $values,
+        ],
+      ];
+    }
+    elseif (($render['#type'] ?? NULL) === 'component') {
+      $values = [
+        ...$render['#props'] ?? [],
+        ...$render['#slots'] ?? [],
+        ...isset($render['#variant']) ? [
+          'variant' => $render['#variant'],
+        ] : [],
+      ];
+      $values = $merge_render_attributes($values);
+      assert(!is_string($values['attributes'] ?? NULL));
+      return [
+        '#type' => 'inline_template',
+        '#template' => sprintf(
+          '{{ include_only(%s, values) }}',
+          var_export($render['#component'], TRUE),
         ),
         '#context' => [
           'values' => $values,
