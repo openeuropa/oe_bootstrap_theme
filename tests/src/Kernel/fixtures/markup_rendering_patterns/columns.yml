@@ -1,3 +1,10 @@
+columns_zero_items:
+  render:
+    '#type': pattern
+    '#id': 'columns'
+    '#fields':
+      items: {}
+  assertions: {}
 columns_default:
   render:
     '#type': pattern
