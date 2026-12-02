@@ -37,12 +37,6 @@ function oe_bootstrap_theme_preprocess_page(&$variables) {
  * Implements hook_preprocess_HOOK() for dropdown pattern.
  */
 function oe_bootstrap_theme_preprocess_pattern_dropdown(array &$variables) {
-  if (array_key_exists('items', $variables) && is_array($variables['items'])) {
-    foreach ($variables['items'] as &$item) {
-      $item['#attributes']['class'][] = 'dropdown-item';
-    }
-  }
-
   $variables['dropdown_id'] = Html::getUniqueId('bcl-dropdown');
 }
 
@@ -64,14 +58,20 @@ function oe_bootstrap_theme_preprocess_pattern_offcanvas(array &$variables): voi
  * Implements hook_preprocess_HOOK() for description list pattern.
  */
 function oe_bootstrap_theme_preprocess_pattern_description_list(&$variables) {
+  // Return early, if `$variables['items']` is NULL or empty.
+  if (empty($variables['items'])) {
+    return;
+  }
   // Multiple terms can be passed for each item. Process all the entries to
   // add path and size to icons, if not yet specified.
   foreach ($variables['items'] as &$item) {
     // Allow to pass a single term, without forcing users to pass an array with
     // the "label" key in it. This covers for a bug in the BCL pattern.
-    if (!is_array($item['term'])) {
+    // @todo Handle missing or empty term, either with an error or with a
+    //   fallback behavior.
+    if (!is_array($item['term'] ?? NULL)) {
       $item['term'] = [
-        ['label' => $item['term']],
+        ['label' => $item['term'] ?? NULL],
       ];
       continue;
     }

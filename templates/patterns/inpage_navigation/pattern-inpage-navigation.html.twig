@@ -4,6 +4,8 @@
  * Inpage navigation pattern.
  */
 #}
+{# Render slots first, so that render arrays with empty output count as empty. #}
+{% set title = title|oe_bt__render %}
 {% if links is not empty %}
   {{ attach_library('oe_bootstrap_theme/inpage_navigation') }}
 {% endif %}
@@ -15,7 +17,7 @@
       'icon_path': bcl_icon_path,
       'id': inpage_navigation_id,
       'dropdown_id': inpage_navigation_dropdown_id,
-      'dynamic_active': dynamic_active, 
+      'dynamic_active': dynamic_active,
     } only %}
   </div>
   <div class="col-md-9">

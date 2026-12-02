@@ -8,7 +8,7 @@ carousel_with_all_settings:
         show_controls: true
         show_indicators: true
         autoplay: true
-        # Deprecated autoinit value will be ignored since autplay is set.
+        # Removed setting 'autoinit' must be ignored, if passed anyway.
         autoinit: false
         disable_touch: true
       slides:
@@ -250,6 +250,7 @@ carousel_title_present_no_caption_no_link:
         items:
           - image: '<img src="https://images.site.example1" alt="alt image 1" class="d-block w-100">'
             caption_title: 'Slide title'
+# The 'autoinit' setting was removed. A value passed anyway must be ignored.
 carousel_with_deprecated_autoinit_ignored:
   render:
     '#type': pattern
@@ -277,3 +278,59 @@ carousel_with_title_default_tag:
       expected:
         title: 'Carousel title'
         title_tag: 'h2'
+# 'dark_mode' is enabled. 'active_item' is not declared in the pattern, but the template supports it.
+carousel_dark_mode_with_active_item:
+  render:
+    '#type': 'pattern'
+    '#id': 'carousel'
+    '#fields':
+      settings:
+        dark_mode: true
+        show_indicators: true
+      active_item: 2
+      slides:
+        - image:
+            src: 'https://images.site.example1'
+            alt: 'alt image 1'
+        - image:
+            src: 'https://images.site.example2'
+            alt: 'alt image 2'
+  assertions: {}
+# Extra image keys become attributes of the img tag.
+# The pattern overrides the icon and icon position of the slide link.
+carousel_with_image_attributes_and_link_icon:
+  render:
+    '#type': 'pattern'
+    '#id': 'carousel'
+    '#fields':
+      slides:
+        - image:
+            src: 'https://images.site.example1'
+            alt: 'alt image 1'
+            title: 'Image title'
+            loading: 'lazy'
+            width: '1000'
+            height: '500'
+            class:
+              - 'custom-image-class'
+          caption_title: 'First slide title'
+          caption: 'First slide caption'
+          link:
+            label: 'First link'
+            path: 'https://link.one'
+            icon_position: 'after'
+            icon:
+              name: 'chevron-right'
+            attributes: !Attribute
+              class:
+                - 'custom-link-class'
+  assertions: {}
+# Same as 'carousel_with_title_default_tag', but with empty slots.
+carousel_with_empty_slots:
+  render:
+    '#type': pattern
+    '#id': carousel
+    '#fields':
+      title:
+        '#markup': ''
+  assertions: {}

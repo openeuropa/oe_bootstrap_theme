@@ -4,6 +4,10 @@
  * Card pattern search variant.
  */
 #}
+{# Render slots first, so that render arrays with empty output count as empty. #}
+{% set title = title|oe_bt__render %}
+{% set text = text|oe_bt__render %}
+{% set image_copyright = image_copyright|oe_bt__render %}
 {% apply spaceless %}
 {% set _content %}
   {% if meta is not empty %}

@@ -16,6 +16,18 @@
   } only %}
 {% endmacro %}
 
+{#
+  Render slots before the emptiness checks below and in BCL.
+  Otherwise, a render array with empty output, e.g. ['#plain_text' => ''],
+  would be seen as not empty. Cache metadata still bubbles.
+#}
+{% set title = title|oe_bt__render %}
+{% set subtitle = subtitle|oe_bt__render %}
+{% set text = text|oe_bt__render %}
+{% set caption = caption|oe_bt__render %}
+{% set copyright = copyright|oe_bt__render %}
+{% set embedded_media = embedded_media|oe_bt__render %}
+
 <div{{ attributes.addClass('bcl-featured-media') }}>
   {% if subtitle or text or link %}
     {% set text_alignment_class = 'order-1' %}
