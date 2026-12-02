@@ -28,13 +28,18 @@ columns_three_cols:
     '#type': pattern
     '#id': 'columns'
     '#fields':
+      # This fixture was modified to contain an example as render element.
       items:
-        - '#plain_text': Column 1
-        - '#plain_text': Column 2
-        - '#plain_text': Column 3
-        - '#plain_text': Column 4
-        - '#plain_text': Column 5
-        - '#plain_text': Column 6
+        b: { '#plain_text': Column 2 }
+        # Use weights to prove that the items will be sorted.
+        # The key starts with 'b', to prove this is not alphabetic order.
+        b_f: { '#plain_text': Column 6, '#weight': 2 }
+        c: { '#plain_text': Column 3 }
+        d: { '#plain_text': Column 4 }
+        d_a: { '#plain_text': Column 1, '#weight': -2 }
+        e: { '#plain_text': Column 5 }
+        # An element property will be filtered out by `|element_children`.
+        '#g': { '#plain_text': 'Element property, filtered out' }
       columns: 3
   assertions:
     pattern:
