@@ -9,4 +9,4 @@ minimumReleaseAgeExclude:
 blockExoticSubdeps: true
 
 patchedDependencies:
-  '@openeuropa/bcl-theme-default@1.18.0': patches/@openeuropa__bcl-theme-default@1.18.0.patch
+  '@openeuropa/bcl-theme-default@1.18.1': patches/@openeuropa__bcl-theme-default@1.18.1.patch
