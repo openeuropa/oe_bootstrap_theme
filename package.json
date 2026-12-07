@@ -13,8 +13,8 @@
     "production": "pnpm run build"
   },
   "devDependencies": {
-    "@openeuropa/bcl-builder": "^1.17",
-    "@openeuropa/bcl-theme-default": "^1.17",
+    "@openeuropa/bcl-builder": "^1.18",
+    "@openeuropa/bcl-theme-default": "^1.18",
     "bootstrap-ie11": "5.0.2",
     "chokidar-cli": "^3.0.0",
     "copyfiles": "2.4.1",
