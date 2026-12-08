@@ -5,20 +5,20 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
-  '@openeuropa/bcl-theme-default@1.17.1':
+  '@openeuropa/bcl-theme-default@1.18.1':
     hash: 50f5f2103c595ebbff8289c2154b12ed4c1cda88482517bb4e8ef66e3ba2d458
-    path: patches/@openeuropa__bcl-theme-default@1.17.1.patch
+    path: patches/@openeuropa__bcl-theme-default@1.18.1.patch
 
 importers:
 
   .:
     devDependencies:
       '@openeuropa/bcl-builder':
-        specifier: ^1.17
-        version: 1.17.1
+        specifier: ^1.18
+        version: 1.18.0
       '@openeuropa/bcl-theme-default':
-        specifier: ^1.17
-        version: 1.17.1(patch_hash=50f5f2103c595ebbff8289c2154b12ed4c1cda88482517bb4e8ef66e3ba2d458)
+        specifier: 1.18.1
+        version: 1.18.1(patch_hash=50f5f2103c595ebbff8289c2154b12ed4c1cda88482517bb4e8ef66e3ba2d458)
       bootstrap-ie11:
         specifier: 5.0.2
         version: 5.0.2
@@ -570,13 +570,13 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@openeuropa/bcl-builder@1.17.1':
-    resolution: {integrity: sha512-JYO3EofD67Exr5LkzSqkneEbD7saJmpV4O5FKonRZRaV4kWPOZvkBW5b1wi3CIrcNM4T3PlB8oHwgsOtbvhQ5g==}
+  '@openeuropa/bcl-builder@1.18.0':
+    resolution: {integrity: sha512-VUCCBPtRoYFpzn4FrnlYfcwRJfqtjCGxO0qw6eQqXQGvAqdUDiofSP9OkiIpWUdji/hs6hW8fXDW9t1/y6gF0g==}
     engines: {node: '>=22.0.0'}
     hasBin: true
 
-  '@openeuropa/bcl-theme-default@1.17.1':
-    resolution: {integrity: sha512-qCvk5er3/ywMkL5/CRkOPhbo4Vmx8IIlQNd06R5cwWxKDj/5R6L+YIgyqWW4bMBI+Jwj1d5FPhUF4P6RqI/giQ==}
+  '@openeuropa/bcl-theme-default@1.18.1':
+    resolution: {integrity: sha512-UNXRdWSc716XExQNTSuLtUXANxTqAtEAgwKI8Ly3aVsaKdnDtEduff659QkTaeZqi+eq4xUo2A2anS25CN7OsA==}
 
   '@parcel/watcher-android-arm64@2.5.6':
     resolution: {integrity: sha512-YQxSS34tPF/6ZG7r/Ih9xy+kP/WwediEUsqmtf0cuCV5TPPKw/PQHRhueUo6JdeFJaqV3pyjm0GdYjZotbRt/A==}
@@ -2776,7 +2776,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
 
-  '@openeuropa/bcl-builder@1.17.1':
+  '@openeuropa/bcl-builder@1.18.0':
     dependencies:
       '@babel/core': 7.29.7
       '@babel/preset-env': 7.29.5(@babel/core@7.29.7)
@@ -2801,7 +2801,7 @@ snapshots:
       - '@types/babel__core'
       - supports-color
 
-  '@openeuropa/bcl-theme-default@1.17.1(patch_hash=50f5f2103c595ebbff8289c2154b12ed4c1cda88482517bb4e8ef66e3ba2d458)': {}
+  '@openeuropa/bcl-theme-default@1.18.1(patch_hash=50f5f2103c595ebbff8289c2154b12ed4c1cda88482517bb4e8ef66e3ba2d458)': {}
 
   '@parcel/watcher-android-arm64@2.5.6':
     optional: true
