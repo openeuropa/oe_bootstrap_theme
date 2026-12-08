@@ -1,5 +1,28 @@
 # Change Log
 
+## [1.42.0](https://github.com/openeuropa/oe_bootstrap_theme/tree/1.42.0) (2026-12-08)
+
+[Full Changelog](https://github.com/openeuropa/oe_bootstrap_theme/compare/1.41.0...1.42.0)
+
+**Merged pull requests:**
+
+- OEL-0000: Update bcl. [\#698](https://github.com/openeuropa/oe_bootstrap_theme/pull/698) ([tibi2303](https://github.com/tibi2303))
+- OEL-5158: SDC: Pattern: Restore patterns as before the revertible changes. [\#692](https://github.com/openeuropa/oe_bootstrap_theme/pull/692) ([donquixote](https://github.com/donquixote))
+- OEL-5158: SDC: Pattern improvements [\#691](https://github.com/openeuropa/oe_bootstrap_theme/pull/691) ([donquixote](https://github.com/donquixote))
+- OEL-5158: SDC: Revertible changes in patterns [\#690](https://github.com/openeuropa/oe_bootstrap_theme/pull/690) ([donquixote](https://github.com/donquixote))
+- OEL-0000: Update changelog. [\#689](https://github.com/openeuropa/oe_bootstrap_theme/pull/689) ([tibi2303](https://github.com/tibi2303))
+- OEL-5158: SDC: Strict props validation [\#686](https://github.com/openeuropa/oe_bootstrap_theme/pull/686) ([donquixote](https://github.com/donquixote))
+- OEL-5158: SDC: Tuning after the port, based on sdc-legacy [\#685](https://github.com/openeuropa/oe_bootstrap_theme/pull/685) ([donquixote](https://github.com/donquixote))
+- OEL-5158: SDC: Fixes / improvements for value objects [\#676](https://github.com/openeuropa/oe_bootstrap_theme/pull/676) ([donquixote](https://github.com/donquixote))
+- OEL-5158: SDC: Prep: Let patterns support non-objects for e.g. `Attribute`. [\#672](https://github.com/openeuropa/oe_bootstrap_theme/pull/672) ([donquixote](https://github.com/donquixote))
+- OEL-5158: SDC: Prep: Simplify pattern templates. [\#671](https://github.com/openeuropa/oe_bootstrap_theme/pull/671) ([donquixote](https://github.com/donquixote))
+- OEL-5158: SDC: Prep: Fix problems/bugs in patterns. [\#670](https://github.com/openeuropa/oe_bootstrap_theme/pull/670) ([donquixote](https://github.com/donquixote))
+- OEL-5158: SDC: Add html snapshot testing for existing fixtures. [\#669](https://github.com/openeuropa/oe_bootstrap_theme/pull/669) ([donquixote](https://github.com/donquixote))
+- OEL-5158: SDC: Create sdc from patterns [\#668](https://github.com/openeuropa/oe_bootstrap_theme/pull/668) ([donquixote](https://github.com/donquixote))
+- OEL-5158: SDC: Some preparations before creating sdc [\#667](https://github.com/openeuropa/oe_bootstrap_theme/pull/667) ([donquixote](https://github.com/donquixote))
+- OEL-5158: SDC: Twig filters [\#664](https://github.com/openeuropa/oe_bootstrap_theme/pull/664) ([donquixote](https://github.com/donquixote))
+- OEL-5158: SDC: Testing preparation [\#663](https://github.com/openeuropa/oe_bootstrap_theme/pull/663) ([donquixote](https://github.com/donquixote))
+
 ## [1.41.0](https://github.com/openeuropa/oe_bootstrap_theme/tree/1.41.0) (2026-11-18)
 
 [Full Changelog](https://github.com/openeuropa/oe_bootstrap_theme/compare/1.40.0...1.41.0)
