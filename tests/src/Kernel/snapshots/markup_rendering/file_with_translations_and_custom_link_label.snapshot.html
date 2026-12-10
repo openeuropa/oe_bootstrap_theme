@@ -2,50 +2,59 @@
   class="bcl-file-container mt-4"
 >
   <div
-    class="bcl-file border rounded"
+    class="bcl-file border border-2 border-dark rounded"
   >
     <div
-      class="px-3-5 py-3"
+      class="d-md-flex gap-3 p-3"
     >
       <div
-        class="d-md-flex"
+        class="flex-shrink-0 mb-2 mb-md-0"
       >
-        <div
-          class="pb-2 pe-2"
+        <svg
+          aria-hidden="true"
+          class="bi icon--2xl icon--file"
         >
-          <svg
-            class="bi icon--2xl icon--file mt-1"
-          >
-            <use
-              xlink:href="/themes/custom/oe_bootstrap_theme/assets/icons/bcl-default-icons.svg#file-pdf-fill"
-            ></use>
-          </svg>
-        </div>
-        <div
-          class="d-md-flex flex-grow-1"
+          <use
+            xlink:href="/themes/custom/oe_bootstrap_theme/assets/icons/bcl-default-icons.svg#file-pdf-fill"
+          ></use>
+        </svg>
+      </div>
+      <div
+        class="flex-grow-1"
+      >
+        <p
+          class="fw-bold mb-2"
         >
-          <div
-            class="flex-grow-1"
-          >
-            <p
-              class="fs-5 fw-medium m-0"
-            >
-              Example document
-            </p>
-            <small
-              class="fw-medium m-0"
-            >
-              English
-              <span
-                class="fw-normal"
-              >
-
-                (PDF)
-              </span>
-            </small>
-          </div>
           <a
-            class="align-self-center d-inline-block flex-shrink-0 mt-1 mt-md-0 standalone"
+            download=""
+            href="https://example.com/document.pdf"
+            target="_blank"
+          >
+            Example document
+          </a>
+        </p>
+      </div>
+    </div>
+    <div
+      class="border-dark border-opacity-75 border-top px-3 py-2"
+    >
+      <div
+        class="align-items-baseline d-flex flex-wrap gap-2"
+      >
+        <span>
+          English
+        </span>
+        <span>
+          (en)
+        </span>
+        <span>
+          (PDF)
+        </span>
+        <span
+          class="ms-md-auto"
+        >
+          <a
+            class="fw-bold standalone"
             download=""
             href="https://example.com/document.pdf"
             target="_blank"
@@ -59,68 +68,74 @@
               ></use>
             </svg>
           </a>
-        </div>
+
+        </span>
       </div>
     </div>
-    <div
-      class="bg-lighter border-top px-4 py-3"
-    >
+    <div>
       <div
-        class="text-end text-md-center"
+        class="border-dark border-opacity-75 border-top d-grid d-md-block p-3"
       >
-        <a
-          aria-controls="language-(#*NOISE#0*#)"
+        <button
+          aria-controls="language-dropdown-(#*NOISE#0*#)"
           aria-expanded="false"
-          class="standalone"
+          class="align-items-center btn btn-primary d-inline-flex gap-3 justify-content-between"
+          data-bs-target="#language-dropdown-(#*NOISE#0*#)"
           data-bs-toggle="collapse"
-          href="#language-(#*NOISE#0*#)"
-          role="button"
+          type="button"
         >
-          Other languages (2)
-          <svg
-            class="bi icon--2xs ms-2-5"
+          <span
+            class="text-not-collapsed"
           >
-            <use
-              xlink:href="/themes/custom/oe_bootstrap_theme/assets/icons/bcl-default-icons.svg#caret-down-fill"
-            ></use>
-          </svg>
-        </a>
+            Other languages (2)
+          </span>
+          <span
+            class="text-collapsed"
+          >
+            Close translations: (2)
+          </span>
+          <span
+            aria-hidden="true"
+          >
+            <svg
+              class="bi icon--2xs"
+            >
+              <use
+                xlink:href="/themes/custom/oe_bootstrap_theme/assets/icons/bcl-default-icons.svg#caret-down-fill"
+              ></use>
+            </svg>
+          </span>
+        </button>
       </div>
       <div
         class="collapse"
-        id="language-(#*NOISE#0*#)"
+        id="language-dropdown-(#*NOISE#0*#)"
       >
         <div
-          class="border-bottom py-3"
+          class="border-dark border-opacity-75 border-top px-3 py-2"
         >
-          <div
-            class="row"
+          <p
+            class="fw-bold mb-1"
           >
-            <div
-              class="col-12 col-md-9"
-            >
-              <p
-                class="fw-bold m-0"
-              >
-                Exemple de document
-              </p>
-              <small
-                class="fw-bold m-0"
-              >
-                français
-                <span
-                  class="fw-normal"
-                >
-
-                  (4.22 KB - PDF)
-                </span>
-              </small>
-            </div>
-            <div
-              class="align-self-end col-12 col-md-3 text-md-end"
+            Exemple de document
+          </p>
+          <div
+            class="align-items-baseline d-flex flex-wrap gap-2"
+          >
+            <span>
+              français
+            </span>
+            <span>
+              (fr)
+            </span>
+            <span>
+              (4.22 KB - PDF)
+            </span>
+            <span
+              class="ms-md-auto"
             >
               <a
-                class="d-block mt-1 standalone"
+                class="fw-bold standalone"
                 download=""
                 href="https://example.com/document-fr.pdf"
                 target="_blank"
@@ -134,40 +149,35 @@
                   ></use>
                 </svg>
               </a>
-            </div>
+
+            </span>
           </div>
         </div>
         <div
-          class="pt-3"
+          class="border-dark border-opacity-75 border-top px-3 py-2"
         >
-          <div
-            class="row"
+          <p
+            class="fw-bold mb-1"
           >
-            <div
-              class="col-12 col-md-9"
-            >
-              <p
-                class="fw-bold m-0"
-              >
-                Пример документ
-              </p>
-              <small
-                class="fw-bold m-0"
-              >
-                български
-                <span
-                  class="fw-normal"
-                >
-
-                  (39.44 KB - DOCX)
-                </span>
-              </small>
-            </div>
-            <div
-              class="align-self-end col-12 col-md-3 text-md-end"
+            Пример документ
+          </p>
+          <div
+            class="align-items-baseline d-flex flex-wrap gap-2"
+          >
+            <span>
+              български
+            </span>
+            <span>
+              (bg)
+            </span>
+            <span>
+              (39.44 KB - DOCX)
+            </span>
+            <span
+              class="ms-md-auto"
             >
               <a
-                class="d-block mt-1 standalone"
+                class="fw-bold standalone"
                 download=""
                 href="https://example.com/document-bg.docx"
                 target="_blank"
@@ -181,8 +191,43 @@
                   ></use>
                 </svg>
               </a>
-            </div>
+
+            </span>
           </div>
+        </div>
+        <div
+          class="border-dark border-opacity-75 border-top d-grid d-md-block p-3"
+        >
+          <button
+            aria-controls="language-dropdown-(#*NOISE#0*#)"
+            aria-expanded="false"
+            class="align-items-center btn btn-primary d-inline-flex gap-3 justify-content-between"
+            data-bs-target="#language-dropdown-(#*NOISE#0*#)"
+            data-bs-toggle="collapse"
+            type="button"
+          >
+            <span
+              class="text-not-collapsed"
+            >
+              Other languages (2)
+            </span>
+            <span
+              class="text-collapsed"
+            >
+              Close translations: (2)
+            </span>
+            <span
+              aria-hidden="true"
+            >
+              <svg
+                class="bi icon--2xs icon--rotate-180"
+              >
+                <use
+                  xlink:href="/themes/custom/oe_bootstrap_theme/assets/icons/bcl-default-icons.svg#caret-down-fill"
+                ></use>
+              </svg>
+            </span>
+          </button>
         </div>
       </div>
     </div>

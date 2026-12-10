@@ -5,9 +5,9 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
-  '@openeuropa/bcl-theme-default@1.18.1':
+  '@openeuropa/bcl-theme-default@0.4109.202612101300':
     hash: 50f5f2103c595ebbff8289c2154b12ed4c1cda88482517bb4e8ef66e3ba2d458
-    path: patches/@openeuropa__bcl-theme-default@1.18.1.patch
+    path: patches/@openeuropa__bcl-theme-default@0.4109.202612101300.patch
 
 importers:
 
@@ -17,8 +17,8 @@ importers:
         specifier: ^1.18
         version: 1.18.0
       '@openeuropa/bcl-theme-default':
-        specifier: 1.18.1
-        version: 1.18.1(patch_hash=50f5f2103c595ebbff8289c2154b12ed4c1cda88482517bb4e8ef66e3ba2d458)
+        specifier: 0.4109.202612101300
+        version: 0.4109.202612101300(patch_hash=50f5f2103c595ebbff8289c2154b12ed4c1cda88482517bb4e8ef66e3ba2d458)
       bootstrap-ie11:
         specifier: 5.0.2
         version: 5.0.2
@@ -575,8 +575,8 @@ packages:
     engines: {node: '>=22.0.0'}
     hasBin: true
 
-  '@openeuropa/bcl-theme-default@1.18.1':
-    resolution: {integrity: sha512-UNXRdWSc716XExQNTSuLtUXANxTqAtEAgwKI8Ly3aVsaKdnDtEduff659QkTaeZqi+eq4xUo2A2anS25CN7OsA==}
+  '@openeuropa/bcl-theme-default@0.4109.202612101300':
+    resolution: {integrity: sha512-QtGHiYipwfk8kZRXc/it5QTTr1fp2Ag/iwx6EIyrZTQ8VtJbzkUJImirPesv2wnkRTx1qUy+EVz8BBJ1NXDE+A==}
 
   '@parcel/watcher-android-arm64@2.5.6':
     resolution: {integrity: sha512-YQxSS34tPF/6ZG7r/Ih9xy+kP/WwediEUsqmtf0cuCV5TPPKw/PQHRhueUo6JdeFJaqV3pyjm0GdYjZotbRt/A==}
@@ -2801,7 +2801,7 @@ snapshots:
       - '@types/babel__core'
       - supports-color
 
-  '@openeuropa/bcl-theme-default@1.18.1(patch_hash=50f5f2103c595ebbff8289c2154b12ed4c1cda88482517bb4e8ef66e3ba2d458)': {}
+  '@openeuropa/bcl-theme-default@0.4109.202612101300(patch_hash=50f5f2103c595ebbff8289c2154b12ed4c1cda88482517bb4e8ef66e3ba2d458)': {}
 
   '@parcel/watcher-android-arm64@2.5.6':
     optional: true
