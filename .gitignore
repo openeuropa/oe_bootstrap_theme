@@ -9,6 +9,7 @@
 /.pnpm-store/
 /grumphp.yml
 /composer.lock
+/patches.lock.json
 /yarn.lock
 /runner.yml
 /.idea/
