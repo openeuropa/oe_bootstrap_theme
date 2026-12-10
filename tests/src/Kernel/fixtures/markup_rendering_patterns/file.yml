@@ -184,3 +184,75 @@ file_with_empty_slots:
         size: '23423'
         language_code: en
   assertions: {}
+
+# New metadata is optional and is supplied separately from FileValueObject.
+file_with_optional_metadata:
+  render:
+    '#type': pattern
+    '#id': file
+    '#fields':
+      text: 'Stakeholder relations management framework.'
+      reference_number: 'EMA/48651/2016'
+      first_published: '01/12/2022'
+      last_updated: '01/09/2023'
+      file: !FileValueObject
+        title: 'Framework'
+        name: 'framework.pdf'
+        url: '/framework.pdf'
+        mime: 'application/pdf'
+        size: '23423'
+        language_code: 'en'
+      translations:
+        - title: 'Framework BG'
+          url: '/framework-bg.pdf'
+          extension: 'pdf'
+          language_code: 'bg'
+          first_published: '02/12/2022'
+          last_updated: '02/09/2023'
+  assertions:
+    pattern:
+      class: Drupal\Tests\oe_bootstrap_theme\PatternAssertion\FilePatternAssert
+      expected:
+        file:
+          title: 'Framework'
+          language: 'English'
+          language_code: 'en'
+          url: '/framework.pdf'
+          meta: '(22.87 KB - PDF)'
+          icon: 'file-pdf-fill'
+          text: 'Stakeholder relations management framework.'
+          reference_number: 'EMA/48651/2016'
+          first_published: '01/12/2022'
+          last_updated: '01/09/2023'
+        translations:
+          - title: 'Framework BG'
+            language: 'български'
+            language_code: 'bg'
+            url: '/framework-bg.pdf'
+            meta: '(PDF)'
+            first_published: '02/12/2022'
+            last_updated: '02/09/2023'
+        link_label: 'Download'
+file_with_partial_dates:
+  render:
+    '#type': pattern
+    '#id': file
+    '#fields':
+      first_published: '01/12/2022'
+      file:
+        title: 'Report'
+        url: '/report.pdf'
+        extension: 'pdf'
+  assertions:
+    pattern:
+      class: Drupal\Tests\oe_bootstrap_theme\PatternAssertion\FilePatternAssert
+      expected:
+        file:
+          title: 'Report'
+          language: ''
+          url: '/report.pdf'
+          meta: '(PDF)'
+          icon: 'file-pdf-fill'
+          first_published: '01/12/2022'
+        translations: ~
+        link_label: 'Download'

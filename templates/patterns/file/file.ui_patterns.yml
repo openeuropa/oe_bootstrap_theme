@@ -11,6 +11,22 @@ file:
       type: text
       label: 'Title tag'
       description: 'The tag to use for the title. Defaults to h2.'
+    text:
+      type: text
+      label: 'Description'
+      description: 'Optional description of the file.'
+    reference_number:
+      type: text
+      label: 'Reference number'
+      description: 'Optional document reference number.'
+    first_published:
+      type: text
+      label: 'First published'
+      description: 'Optional first publication date, formatted for display.'
+    last_updated:
+      type: text
+      label: 'Last updated'
+      description: 'Optional last update date, formatted for display.'
     link_label:
       type: text
       label: 'Download link label'
@@ -29,7 +45,7 @@ file:
     translations:
       type: array
       label: 'Translations'
-      description: 'A list of FileValueObject instances pointing to translations of the file. Optional.'
+      description: 'An optional list of FileValueObject instances or file arrays pointing to translations. File arrays can also supply first_published and last_updated dates formatted for display.'
       preview:
         - language_code: 'bg'
           name: 'translation_bg.docx'

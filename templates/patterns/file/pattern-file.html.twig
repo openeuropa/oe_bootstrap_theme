@@ -19,7 +19,12 @@
 
     {% set _items = _items|merge([{
       title: _item.title,
-      language: _item.language_code|to_native_language,
+      language: _item.language_code ? _item.language_code|to_native_language,
+      language_code: _item.language_code|default(''),
+      first_published: _item.first_published|default(''),
+      first_published_label: 'First published:'|t,
+      last_updated: _item.last_updated|default(''),
+      last_updated_label: 'Last updated:'|t,
       meta: _translation_meta,
       download: {
         label: link_label|default('Download'|t),
@@ -38,6 +43,7 @@
         path: bcl_icon_path,
       }
     },
+    expanded_label: 'Close translations: (@count)'|t({'@count': _items|length}),
     items: _items,
   } %}
 {% endif %}
@@ -55,7 +61,15 @@
       'title_tag': title_tag,
       'icon_path': bcl_icon_path,
       'item_title': file.title,
+      'text': text|default(''),
+      'reference_number': reference_number|default(''),
+      'reference_label': 'Reference number:'|t,
+      'first_published': first_published|default(''),
+      'first_published_label': 'First published:'|t,
+      'last_updated': last_updated|default(''),
+      'last_updated_label': 'Last updated:'|t,
       'language': file.language_code ? file.language_code|to_native_language,
+      'language_code': file.language_code|default(''),
       'meta': _meta,
       'icon': {
         'path': bcl_icon_path,

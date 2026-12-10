@@ -59,7 +59,7 @@ class FilePatternAssert extends BasePatternAssert {
    *   The crawler.
    */
   protected function assertFile(array $expected, Crawler $crawler): void {
-    $file = $crawler->filter('.bcl-file-container > .bcl-file.border.rounded > div:first-child');
+    $file = $crawler->filter('.bcl-file > .border-top');
     self::assertCount(1, $file);
 
     (new IconPatternAssert())->assertPattern([
@@ -67,9 +67,13 @@ class FilePatternAssert extends BasePatternAssert {
       'size' => '2xl',
     ], $crawler->filter('svg.icon--file')->outerHtml());
 
-    $this->assertDownloadLink($expected, $crawler);
-    $this->assertElementText($expected['title'], 'p.fw-medium.m-0.fs-5', $crawler);
-    $this->assertItemData($expected, $crawler->filter('p.fw-medium.m-0 + small.fw-medium'));
+    $this->assertDownloadLink($expected, $file);
+    $header = $crawler->filter('.bcl-file > div:first-child');
+    self::assertEquals($expected['title'], $header->filter('p')->first()->text());
+    $this->assertElementText($expected['text'] ?? NULL, 'p.mb-3', $header);
+    $reference = empty($expected['reference_number']) ? NULL : 'Reference number: ' . $expected['reference_number'];
+    $this->assertElementText($reference, 'p.text-muted', $header);
+    $this->assertItemData($expected, $file);
   }
 
   /**
@@ -82,26 +86,18 @@ class FilePatternAssert extends BasePatternAssert {
    *   The crawler.
    */
   protected function assertTranslations(?array $expected, Crawler $crawler): void {
-    // This selector targets the DIVs that wrap the main file and the
-    // translations. When no translations are present, there should be only one
-    // node.
-    $container_selector = '.bcl-file-container > .bcl-file.border.rounded > div';
-
     if ($expected === NULL) {
-      // When no translations are present, only one div exists inside the
-      // container.
-      $this->assertElementExists($container_selector, $crawler);
       $this->assertElementNotExists('.collapse', $crawler);
       return;
     }
 
-    $containers = $crawler->filter($container_selector);
-    self::assertCount(2, $containers);
-    // The second node wraps all the translations section.
-    $wrapper = $containers->eq(1);
-    $this->assertElementText(sprintf('Other languages (%s)', count($expected)), '.text-end a', $wrapper);
+    $this->assertElementText(sprintf('Other languages (%s)', count($expected)), '.bcl-file > div:last-child > div:first-child .text-not-collapsed', $crawler);
+    $this->assertElementText(sprintf('Close translations: (%s)', count($expected)), '.bcl-file > div:last-child > div:first-child .text-collapsed', $crawler);
 
-    $translation_nodes = $wrapper->filter('.collapse > div');
+    // The final panel row is the second close button, not a translation.
+    $translation_nodes = $crawler->filter('.collapse > div')->reduce(
+      static fn (Crawler $row): bool => $row->filter('a[download]')->count() > 0,
+    );
     self::assertSameSize($expected, $translation_nodes);
     foreach ($expected as $index => $translation) {
       $this->assertTranslationItem($translation, $translation_nodes->eq($index));
@@ -117,8 +113,8 @@ class FilePatternAssert extends BasePatternAssert {
    *   The crawler.
    */
   protected function assertDownloadLinksLabel(string $expected, Crawler $crawler): void {
-    $this->assertElementText($expected, '.bcl-file-container > .bcl-file.border.rounded > div:first-child a', $crawler);
-    foreach ($crawler->filter('.collapse > div a') as $node) {
+    $this->assertElementText($expected, '.bcl-file > .border-top a[download]', $crawler);
+    foreach ($crawler->filter('.collapse a[download]') as $node) {
       self::assertEquals($expected, $node->textContent);
     }
   }
@@ -133,8 +129,8 @@ class FilePatternAssert extends BasePatternAssert {
    */
   protected function assertTranslationItem(array $expected, Crawler $crawler): void {
     $this->assertDownloadLink($expected, $crawler);
-    $this->assertElementText($expected['title'], 'p.fw-bold.m-0', $crawler);
-    $this->assertItemData($expected, $crawler->filter('p.fw-bold.m-0 + small.fw-bold'));
+    $this->assertElementText($expected['title'], 'p.fw-bold', $crawler);
+    $this->assertItemData($expected, $crawler);
   }
 
   /**
@@ -146,11 +142,27 @@ class FilePatternAssert extends BasePatternAssert {
    *   The crawler.
    */
   protected function assertItemData(array $expected, Crawler $crawler): void {
-    // The language is the first text node.
-    /** @var \DOMNode $language_node */
-    $language_node = $crawler->getNode(0)->childNodes[0];
-    self::assertEquals($expected['language'], $language_node->textContent);
-    $this->assertElementText($expected['meta'], 'span', $crawler);
+    $values = $crawler->filter('.align-items-baseline > span, .align-items-baseline > a')->each(
+      static fn (Crawler $node): string => $node->text(),
+    );
+    if (!empty($expected['language'])) {
+      self::assertContains($expected['language'], $values);
+    }
+    if (!empty($expected['language_code'])) {
+      self::assertContains('(' . $expected['language_code'] . ')', $values);
+    }
+    self::assertContains($expected['meta'], $values);
+
+    $dates = $crawler->filter('.small > span')->each(
+      static fn (Crawler $node): string => $node->text(),
+    );
+    $expected_dates = [];
+    foreach (['first_published' => 'First published:', 'last_updated' => 'Last updated:'] as $name => $label) {
+      if (!empty($expected[$name])) {
+        $expected_dates[] = $label . ' ' . $expected[$name];
+      }
+    }
+    self::assertSame($expected_dates, $dates);
   }
 
   /**
