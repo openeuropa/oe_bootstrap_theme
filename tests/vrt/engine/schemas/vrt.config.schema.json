@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "VRT config (vrt.config.json)",
+  "type": "object",
+  "required": ["baseUrl", "viewports"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "baseUrl": {
+      "description": "Site root. Can be overridden with the VRT_BASE_URL environment variable.",
+      "type": "string",
+      "pattern": "^https?://"
+    },
+    "viewports": {
+      "description": "Viewport name -> size. One Playwright project is created per viewport.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["width", "height"],
+        "properties": {
+          "width": { "type": "integer", "minimum": 1 },
+          "height": { "type": "integer", "minimum": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "scenarios": { "description": "Scenarios file, relative to this file.", "type": "string", "minLength": 1 },
+    "screenshotDir": { "type": "string", "minLength": 1 },
+    "stylePath": { "type": "string", "minLength": 1 },
+    "outputDir": { "type": "string", "minLength": 1 },
+    "reportDir": { "type": "string", "minLength": 1 },
+    "storageStatePath": { "type": "string", "minLength": 1 },
+    "maxDiffPixelRatio": { "type": "number", "minimum": 0, "maximum": 1 },
+    "hooks": {
+      "type": "object",
+      "properties": {
+        "global": {
+          "description": "Run once per run, around all scenarios.",
+          "type": "object",
+          "properties": {
+            "pre": { "$ref": "hooks.schema.json#/definitions/hookList" },
+            "post": { "$ref": "hooks.schema.json#/definitions/hookList" }
+          },
+          "additionalProperties": false
+        },
+        "page": {
+          "description": "Run before navigation on every scenario page.",
+          "type": "object",
+          "properties": {
+            "pre": { "$ref": "hooks.schema.json#/definitions/hookList" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

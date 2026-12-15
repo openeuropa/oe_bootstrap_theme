@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "VRT hook definitions",
+  "definitions": {
+    "hookEntry": {
+      "description": "A hook reference (\"builtin:<name>\", a path relative to the project root, or a module specifier) or { \"script\", \"options\" }.",
+      "type": ["string", "object"],
+      "minLength": 1,
+      "required": ["script"],
+      "properties": {
+        "script": { "type": "string", "minLength": 1 },
+        "options": { "type": "object" }
+      },
+      "additionalProperties": false
+    },
+    "hookList": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/hookEntry" }
+    },
+    "scenarioHooks": {
+      "description": "Hooks that run after navigation (pre) and always after the screenshot (post).",
+      "type": "object",
+      "properties": {
+        "pre": { "$ref": "#/definitions/hookList" },
+        "post": { "$ref": "#/definitions/hookList" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

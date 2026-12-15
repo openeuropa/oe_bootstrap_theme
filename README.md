@@ -241,9 +241,33 @@ reviewed when changing `package.json`.
 
 ## Visual regression testing (Playwright)
 
-The tests live under `tests/vrt/`. They take a screenshot of every variant of every pattern in
-`templates/patterns/`, at four viewports, and compare it with the reference screenshots in
-`tests/vrt/screenshots/` (stored with Git LFS). A new pattern or variant is picked up automatically.
+The tests live under `tests/vrt/`. Each scenario in `tests/vrt/vrt.scenarios.json` takes one screenshot
+at four viewports and compares it with the reference in `tests/vrt/screenshots/<viewport>/<id>.png`
+(stored with Git LFS). A new pattern needs a new entry in `vrt.scenarios.json`.
+
+The code is split in two so the engine can be extracted into its own component:
+
+- `tests/vrt/engine/`: project agnostic code, single entry point `engine/index.js`
+  (`defineVrtConfig()` and `registerScenarios()`).
+- Everything else is project data: `vrt.config.json` (base URL, viewports, tolerance, paths, global
+  hooks), `vrt.scenarios.json` (scenario list), `support/` (CSS and hook scripts), and the two shims
+  `playwright.config.js` and `vrt.spec.js`.
+
+Hooks are arrays run in order. An entry is a script reference, or `{ "script": "...", "options": { ... } }`.
+A reference is one of:
+
+- `builtin:<name>`: a hook shipped with the engine (`engine/hooks/<name>.js`). Available: `builtin:placeholder-images` (options: `hosts`, `background`, `foreground`, `fallbackSize`).
+- a path relative to `tests/vrt/`, e.g. `support/scripts/login.js`.
+- a module specifier resolved from `tests/vrt/`, e.g. `@scope/preset/login`.
+
+A script is a CommonJS module exporting an async function that receives `{ page, config, baseUrl, options, ... }`.
+
+- `hooks.global.pre` / `hooks.global.post` (config): once per run. The session created by `pre`
+  (e.g. login) is shared by all scenarios.
+- `hooks.page.pre` (config): before navigating, on every scenario page (e.g. image interception).
+- `hooks.pre` / `hooks.post` (scenario): after navigation, only for that scenario.
+
+A scenario's `selector` is a single CSS selector string. If it matches several elements, the screenshot is the area covering all of them.
 
 Run the commands inside the `web` container: the references are generated there, and the CI uses the
 same container.
@@ -259,7 +283,7 @@ same container.
 
 - `docker compose exec web pnpm run vrt:test` – compares the current UI against the references. Open `tests/vrt/html_report/index.html` to see the differences.
 - `docker compose exec web pnpm run vrt:update` – updates the references that changed. Review the report first, then commit the updated screenshots with your change.
-- To run only some patterns, add a filter, for example: `docker compose exec web pnpm run vrt:test -g button`.
+- To run only some scenarios, add a filter, for example: `docker compose exec web pnpm run vrt:test -g button`.
 
 ## Patch BCL components
 
