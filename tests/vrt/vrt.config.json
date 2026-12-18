@@ -1,0 +1,25 @@
+{
+  "$schema": "./engine/schemas/vrt.config.schema.json",
+  "baseUrl": "http://localhost:8080/build",
+  "viewports": {
+    "mobile": { "width": 375, "height": 667 },
+    "tablet": { "width": 768, "height": 1024 },
+    "desktop": { "width": 1280, "height": 800 },
+    "wide": { "width": 1440, "height": 900 }
+  },
+  "scenarios": "vrt.scenarios.json",
+  "screenshotDir": "screenshots",
+  "stylePath": "support/screenshot.css",
+  "maxDiffPixelRatio": 0.001,
+  "hooks": {
+    "global": { "pre": ["support/scripts/login.js"], "post": [] },
+    "page": {
+      "pre": [
+        {
+          "script": "builtin:placeholder-images",
+          "options": { "hosts": ["picsum.photos", "picsum.dev", "fastly.picsum.photos"] }
+        }
+      ]
+    }
+  }
+}

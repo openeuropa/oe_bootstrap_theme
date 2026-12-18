@@ -1,0 +1,152 @@
+{
+  "$schema": "./engine/schemas/vrt.scenarios.schema.json",
+  "defaults": {
+    "selector": ".pattern-preview__markup"
+  },
+  "scenarios": [
+    {
+      "id": "accordion",
+      "url": "admin/appearance/ui/patterns/accordion"
+    },
+    {
+      "id": "alert",
+      "url": "admin/appearance/ui/patterns/alert"
+    },
+    {
+      "id": "badge",
+      "url": "admin/appearance/ui/patterns/badge"
+    },
+    {
+      "id": "banner",
+      "url": "admin/appearance/ui/patterns/banner"
+    },
+    {
+      "id": "blockquote",
+      "url": "admin/appearance/ui/patterns/blockquote"
+    },
+    {
+      "id": "breadcrumb",
+      "url": "admin/appearance/ui/patterns/breadcrumb"
+    },
+    {
+      "id": "button",
+      "url": "admin/appearance/ui/patterns/button"
+    },
+    {
+      "id": "card",
+      "url": "admin/appearance/ui/patterns/card"
+    },
+    {
+      "id": "card_layout",
+      "url": "admin/appearance/ui/patterns/card_layout"
+    },
+    {
+      "id": "card_v2",
+      "url": "admin/appearance/ui/patterns/card_v2"
+    },
+    {
+      "id": "carousel",
+      "url": "admin/appearance/ui/patterns/carousel"
+    },
+    {
+      "id": "carousel_v2",
+      "url": "admin/appearance/ui/patterns/carousel_v2"
+    },
+    {
+      "id": "columns",
+      "url": "admin/appearance/ui/patterns/columns"
+    },
+    {
+      "id": "content_banner",
+      "url": "admin/appearance/ui/patterns/content_banner"
+    },
+    {
+      "id": "date_block",
+      "url": "admin/appearance/ui/patterns/date_block"
+    },
+    {
+      "id": "description_list",
+      "url": "admin/appearance/ui/patterns/description_list"
+    },
+    {
+      "id": "dropdown",
+      "url": "admin/appearance/ui/patterns/dropdown"
+    },
+    {
+      "id": "fact_figures",
+      "url": "admin/appearance/ui/patterns/fact_figures"
+    },
+    {
+      "id": "featured_media",
+      "url": "admin/appearance/ui/patterns/featured_media"
+    },
+    {
+      "id": "file",
+      "url": "admin/appearance/ui/patterns/file"
+    },
+    {
+      "id": "gallery",
+      "url": "admin/appearance/ui/patterns/gallery"
+    },
+    {
+      "id": "icon",
+      "url": "admin/appearance/ui/patterns/icon"
+    },
+    {
+      "id": "inpage_navigation",
+      "url": "admin/appearance/ui/patterns/inpage_navigation"
+    },
+    {
+      "id": "link",
+      "url": "admin/appearance/ui/patterns/link"
+    },
+    {
+      "id": "links_block",
+      "url": "admin/appearance/ui/patterns/links_block"
+    },
+    {
+      "id": "list_group",
+      "url": "admin/appearance/ui/patterns/list_group"
+    },
+    {
+      "id": "listing",
+      "url": "admin/appearance/ui/patterns/listing"
+    },
+    {
+      "id": "modal",
+      "url": "admin/appearance/ui/patterns/modal"
+    },
+    {
+      "id": "navbar",
+      "url": "admin/appearance/ui/patterns/navbar"
+    },
+    {
+      "id": "navigation",
+      "url": "admin/appearance/ui/patterns/navigation"
+    },
+    {
+      "id": "offcanvas",
+      "url": "admin/appearance/ui/patterns/offcanvas"
+    },
+    {
+      "id": "pagination",
+      "url": "admin/appearance/ui/patterns/pagination"
+    },
+    {
+      "id": "pagination_v2",
+      "url": "admin/appearance/ui/patterns/pagination_v2"
+    },
+    {
+      "id": "progress",
+      "url": "admin/appearance/ui/patterns/progress"
+    },
+    {
+      "id": "section",
+      "url": "admin/appearance/ui/patterns/section"
+    },
+    {
+      "id": "timeline",
+      "url": "admin/appearance/ui/patterns/timeline"
+    }
+  ]
+}

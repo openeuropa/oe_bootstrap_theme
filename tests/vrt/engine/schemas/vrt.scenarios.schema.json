@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "VRT scenarios (vrt.scenarios.json)",
+  "type": "object",
+  "required": ["scenarios"],
+  "definitions": {
+    "selector": {
+      "description": "CSS selector. If it matches several elements, one screenshot covers all of them.",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "defaults": {
+      "description": "Values merged into every scenario. A scenario's own value replaces the default (no deep merge).",
+      "type": "object",
+      "properties": {
+        "selector": { "$ref": "#/definitions/selector" },
+        "hooks": { "$ref": "hooks.schema.json#/definitions/scenarioHooks" }
+      },
+      "additionalProperties": false
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "url"],
+        "properties": {
+          "id": {
+            "description": "Unique. Used as the screenshot file name.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+          },
+          "url": {
+            "description": "Path relative to baseUrl (absolute URLs such as http://... are not allowed).",
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?![A-Za-z][A-Za-z0-9+.-]*:)"
+          },
+          "selector": { "$ref": "#/definitions/selector" },
+          "hooks": { "$ref": "hooks.schema.json#/definitions/scenarioHooks" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
