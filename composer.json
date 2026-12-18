@@ -7,7 +7,7 @@
     "prefer-stable": true,
     "require": {
         "php": ">=8.1",
-        "cweagans/composer-patches": "^1.7",
+        "cweagans/composer-patches": "^1.7 || ^2.0",
         "drupal/core": "^10.6 || ^11",
         "drupal/file_link": "^2.2",
         "drupal/sdc_component_library": "^1.0",
@@ -18,7 +18,7 @@
     },
     "require-dev": {
         "ext-dom": "*",
-        "composer/installers": "^1.12",
+        "composer/installers": "^2.4.0",
         "consolidation/robo": "<5.2.1 || ^5.2.4",
         "drupal/config_devel": "^1.12",
         "drupal/core-composer-scaffold": "^10.6 || ^11",
@@ -61,7 +61,8 @@
             "build/core": ["type:drupal-core"],
             "build/profiles/contrib/{$name}": ["type:drupal-profile"],
             "build/modules/contrib/{$name}": ["type:drupal-module"],
-            "build/themes/contrib/{$name}": ["type:drupal-theme"]
+            "build/themes/contrib/{$name}": ["type:drupal-theme"],
+            "build/recipes/{$name}": ["type:drupal-recipe"]
         },
         "drupal-scaffold": {
             "locations": {
