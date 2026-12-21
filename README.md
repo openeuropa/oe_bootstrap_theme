@@ -239,22 +239,51 @@ docker-compose exec web pnpm run watch
 dependencies. Direct Git or URL dependencies remain allowed and must be explicitly
 reviewed when changing `package.json`.
 
-## Visual regression testing (BackstopJS)
+## Visual regression testing (Playwright)
 
-BackstopJS lives under `tests/vrt/`. The scenario builder and Playwright helper scripts in this directory generate `tests/vrt/scenarios/patterns.json` and `tests/vrt/backstop.generated.json`, which Backstop consumes for visual checks.
+The tests live under `tests/vrt/`. Each scenario in `tests/vrt/vrt.scenarios.json` takes one screenshot
+at four viewports and compares it with the reference in `tests/vrt/screenshots/<viewport>/<id>.png`
+(stored with Git LFS). A new pattern needs a new entry in `vrt.scenarios.json`.
+
+The code is split in two so the engine can be extracted into its own component:
+
+- `tests/vrt/engine/`: project agnostic code, single entry point `engine/index.js`
+  (`defineVrtConfig()` and `registerScenarios()`).
+- Everything else is project data: `vrt.config.json` (base URL, viewports, tolerance, paths, global
+  hooks), `vrt.scenarios.json` (scenario list), `support/` (CSS and hook scripts), and the two shims
+  `playwright.config.js` and `vrt.spec.js`.
+
+Hooks are arrays run in order. An entry is a script reference, or `{ "script": "...", "options": { ... } }`.
+A reference is one of:
+
+- `builtin:<name>`: a hook shipped with the engine (`engine/hooks/<name>.js`). Available: `builtin:placeholder-images` (options: `hosts`, `background`, `foreground`, `fallbackSize`).
+- a path relative to `tests/vrt/`, e.g. `support/scripts/login.js`.
+- a module specifier resolved from `tests/vrt/`, e.g. `@scope/preset/login`.
+
+A script is a CommonJS module exporting an async function that receives `{ page, config, baseUrl, options, ... }`.
+
+- `hooks.global.pre` / `hooks.global.post` (config): once per run. The session created by `pre`
+  (e.g. login) is shared by all scenarios.
+- `hooks.page.pre` (config): before navigating, on every scenario page (e.g. image interception).
+- `hooks.pre` / `hooks.post` (scenario): after navigation, only for that scenario.
+
+A scenario's `selector` is a single CSS selector string. If it matches several elements, the screenshot is the area covering all of them.
+
+Run the commands inside the `web` container: the references are generated there, and the CI uses the
+same container.
 
 ### Prerequisites
 
-- A running Drupal site reachable at `http://localhost:8080/build`. Override the target with the `VRT_BASE_URL` environment variable if needed.
+- An installed site (see above), reachable at `http://localhost:8080/build`. Override the target with the `VRT_BASE_URL` environment variable if needed.
 - Valid credentials. The default `admin` / `admin` values can be overridden with `DRUPAL_USER` and `DRUPAL_PASS`.
-- Playwright: `docker compose exec web pnpm exec playwright install --with-deps --only-shell chromium`
+- Reference screenshots pulled with Git LFS: `git lfs pull`.
+- The Playwright browser: `docker compose exec web pnpm run vrt:install`
 
 ### Available commands
 
-- `docker compose exec web pnpm run vrt:build` – scrapes the UI Patterns catalog and generates `tests/vrt/scenarios/patterns.json` plus `tests/vrt/backstop.generated.json`.
-- `docker compose exec web pnpm run vrt:reference` – captures fresh reference screenshots into `tests/vrt/bitmaps_reference`.
-- `docker compose exec web pnpm run vrt:test` – compares the current UI against the references, writing results to `tests/vrt/bitmaps_test` and `tests/vrt/html_report`.
-- `docker compose exec web pnpm run vrt:approve` – promotes the latest passing screenshots to the reference set.
+- `docker compose exec web pnpm run vrt:test` – compares the current UI against the references. Open `tests/vrt/html_report/index.html` to see the differences.
+- `docker compose exec web pnpm run vrt:update` – updates the references that changed. Review the report first, then commit the updated screenshots with your change.
+- To run only some scenarios, add a filter, for example: `docker compose exec web pnpm run vrt:test -g button`.
 
 ## Patch BCL components
 
