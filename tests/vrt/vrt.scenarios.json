@@ -147,6 +147,151 @@
     {
       "id": "timeline",
       "url": "admin/appearance/ui/patterns/timeline"
+    },
+    {
+      "id": "modal_open",
+      "url": "admin/appearance/ui/patterns/modal",
+      "selector": ".modal.show .modal-content",
+      "hooks": {
+        "pre": [
+          {
+            "script": "support/scripts/interact.js",
+            "options": {
+              "click": [
+                "[data-bs-toggle=\"modal\"]"
+              ],
+              "waitFor": ".modal.show .modal-content"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "dropdown_open",
+      "url": "admin/appearance/ui/patterns/dropdown",
+      "selector": ".pattern-preview__markup, .dropdown-menu.show",
+      "hooks": {
+        "pre": [
+          {
+            "script": "support/scripts/interact.js",
+            "options": {
+              "click": [
+                "[data-bs-toggle=\"dropdown\"]"
+              ],
+              "waitFor": ".dropdown-menu.show"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "offcanvas_open",
+      "url": "admin/appearance/ui/patterns/offcanvas",
+      "selector": ".offcanvas-lg.show",
+      "hooks": {
+        "pre": [
+          {
+            "script": "support/scripts/interact.js",
+            "options": {
+              "click": [
+                "[data-bs-toggle=\"offcanvas\"]"
+              ],
+              "waitFor": ".offcanvas-lg.show",
+              "maxViewportWidth": 991
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "timeline_expanded",
+      "url": "admin/appearance/ui/patterns/timeline",
+      "hooks": {
+        "pre": [
+          {
+            "script": "support/scripts/interact.js",
+            "options": {
+              "click": [
+                "[data-bs-toggle=\"collapse\"]"
+              ],
+              "waitFor": "li.collapse.show"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "gallery_expanded",
+      "url": "admin/appearance/ui/patterns/gallery",
+      "hooks": {
+        "pre": [
+          {
+            "script": "support/scripts/interact.js",
+            "options": {
+              "click": [
+                ".bcl-gallery__collapse"
+              ],
+              "waitFor": ".bcl-gallery__thumbnails-collaspe.show",
+              "minViewportWidth": 576
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "file_expanded",
+      "url": "admin/appearance/ui/patterns/file",
+      "hooks": {
+        "pre": [
+          {
+            "script": "support/scripts/interact.js",
+            "options": {
+              "click": [
+                "[data-bs-toggle=\"collapse\"]"
+              ],
+              "waitFor": ".collapse.show"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "navbar_open",
+      "url": "admin/appearance/ui/patterns/navbar",
+      "hooks": {
+        "pre": [
+          {
+            "script": "support/scripts/interact.js",
+            "options": {
+              "click": [
+                ".navbar-toggler"
+              ],
+              "waitFor": ".navbar-collapse.show",
+              "maxViewportWidth": 991
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "inpage_navigation_open",
+      "url": "admin/appearance/ui/patterns/inpage_navigation",
+      "selector": ".pattern-preview__markup, .dropdown-menu.show",
+      "hooks": {
+        "pre": [
+          "support/scripts/activate-inpage-navigation.js",
+          {
+            "script": "support/scripts/interact.js",
+            "options": {
+              "click": [
+                "#bcl-inpage-navigation-dropdown"
+              ],
+              "waitFor": ".dropdown-menu.show",
+              "maxViewportWidth": 767
+            }
+          }
+        ]
+      }
     }
   ]
 }

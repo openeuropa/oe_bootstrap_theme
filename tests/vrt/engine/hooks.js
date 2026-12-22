@@ -1,5 +1,15 @@
 // @ts-check
 const path = require("path");
+const { test } = require("@playwright/test");
+
+/** Tells whether the running test was skipped. False outside a test (global hooks). */
+function isSkipped() {
+  try {
+    return test.info().expectedStatus === "skipped";
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Runs hook entries in array order. A hook script is a CommonJS module
@@ -24,6 +34,8 @@ async function runHooks(entries, context, label) {
     try {
       await run({ ...context, options });
     } catch (error) {
+      // A hook can call test.skip(). Keep that as a skip, not as a hook failure.
+      if (isSkipped()) throw error;
       throw new Error(`VRT: ${label} hook "${ref}" failed: ${error.message}`, { cause: error });
     }
   }
