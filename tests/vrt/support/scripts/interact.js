@@ -21,7 +21,10 @@ module.exports = async ({ page, options = {} }) => {
     await page.locator(waitFor).first().waitFor({ state: "visible", timeout: 10000 });
   }
 
-  // Bootstrap animates collapse, modal and offcanvas. Wait until no transition is left.
-  await page.waitForFunction(() => !document.querySelector(".collapsing, .offcanvas.showing, .offcanvas.hiding"));
-  await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
+  // Wait until no transition started by the clicks is running.
+  await page.evaluate(async () => {
+    while (document.getAnimations().length) {
+      await Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {})));
+    }
+  });
 };
