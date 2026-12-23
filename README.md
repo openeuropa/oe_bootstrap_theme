@@ -269,6 +269,42 @@ A script is a CommonJS module exporting an async function that receives `{ page,
 
 A scenario's `selector` is a single CSS selector string. If it matches several elements, the screenshot is the area covering all of them.
 
+### Components that need interaction
+
+Some components only show their real state after a click, for example an open modal. Add a second
+scenario for that state, next to the plain one, with a `support/scripts/interact.js` entry in
+`hooks.pre`:
+
+```json
+{
+  "id": "modal_open",
+  "url": "admin/appearance/ui/patterns/modal",
+  "selector": ".modal.show .modal-content",
+  "hooks": {
+    "pre": [
+      {
+        "script": "support/scripts/interact.js",
+        "options": { "click": ["[data-bs-toggle=\"modal\"]"], "waitFor": ".modal.show" }
+      }
+    ]
+  }
+}
+```
+
+| Option | Description |
+| --- | --- |
+| `click` | Selectors to click, in order. Only the first match of each is clicked. |
+| `waitFor` | Selector that must be visible before the screenshot. |
+| `minViewportWidth` | Skips the scenario at viewports narrower than this width, in pixels. |
+| `maxViewportWidth` | Skips the scenario at viewports wider than this width, in pixels. |
+
+After the clicks, the hook waits until the Bootstrap transitions end. Use the viewport options
+for states that exist only at some breakpoints, for example a navbar toggler below `lg`
+(`"maxViewportWidth": 991`). The report shows the skipped viewports as skipped.
+
+`support/scripts/activate-inpage-navigation.js` marks the first inpage navigation link as active.
+The component is hidden below `md` until a link is active, and the preview page has no scroll spy.
+
 Run the commands inside the `web` container: the references are generated there, and the CI uses the
 same container.
 

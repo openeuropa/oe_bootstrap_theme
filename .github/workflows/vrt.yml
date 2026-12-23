@@ -16,10 +16,14 @@ jobs:
       - name: Start Drupal stack
         run: docker compose up -d mysql web
 
+      - name: Install Composer dependencies
+        run: docker compose exec -T web composer install
+
       - name: Install Drupal
-        run: |
-          docker compose exec -T web composer install
-          docker compose exec -T web ./vendor/bin/run drupal:site-install
+        run: docker compose exec -T web ./vendor/bin/run drupal:site-install
+
+      - name: Install Node dependencies
+        run: docker compose exec -T web pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Install Playwright browser and OS dependencies
         run: docker compose exec -T web pnpm run vrt:install

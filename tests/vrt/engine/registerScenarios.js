@@ -61,10 +61,10 @@ function registerScenarios(configFile) {
 
       let failed = false;
       try {
-        await runHooks(scenario.hooks.pre, context, `scenario "${scenario.id}" pre`);
         // The screenshot CSS changes the layout (e.g. hides the admin toolbar), so
-        // it must be applied before the clip is measured, not only while screenshotting.
+        // it must be applied before hooks and screenshotting.
         if (config.stylePath) await page.addStyleTag({ path: config.stylePath });
+        await runHooks(scenario.hooks.pre, context, `scenario "${scenario.id}" pre`);
         const clip = await resolveClip(page, scenario.selector);
         await expect(page).toHaveScreenshot(`${scenario.id}.png`, { fullPage: true, clip });
       } catch (error) {
