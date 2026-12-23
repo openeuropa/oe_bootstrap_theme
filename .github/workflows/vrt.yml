@@ -11,7 +11,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          lfs: true
+          # The reference images stay as LFS pointers until the check below has run.
+          lfs: false
+
+      - name: Check that the reference images are Git LFS pointers
+        run: tests/vrt/support/check-lfs.sh tests/vrt/screenshots
+
+      - name: Download the reference images from Git LFS
+        run: git lfs pull
 
       - name: Start Drupal stack
         run: docker compose up -d mysql web
